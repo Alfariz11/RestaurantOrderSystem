@@ -54,12 +54,6 @@ RestaurantOrderSystem/
 
 ## 📜 Version Log
 
-### v1.1.0 - Modern UI & Interactivity Update
-- **UI Modernization**: Integrated Tailwind CSS v4 for a cleaner, responsive aesthetics.
-- **Frontend Interactivity**: Implemented Alpine.js for dynamic components without page reloads.
-- **Role-Based Views**: Enhanced interfaces specifically for Admin and Waiter roles.
-- **Performance**: Optimized asset bundling with Vite.
-
 ### v1.0.0 - Initial Release
 - Core MVC Architecture setup.
 - User Authentication & Role Management (Admin, Waiter).
