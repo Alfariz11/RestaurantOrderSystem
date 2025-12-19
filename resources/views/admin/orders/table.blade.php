@@ -53,7 +53,7 @@
         <form action="{{ route('admin.orders.markPaid', $order->id) }}" method="POST" onsubmit="return confirm('Konfirmasi pembayaran meja {{ $order->table_number }}?');">
             @csrf
             @method('PATCH') <button type="submit" class="w-full bg-green-100 text-green-700 hover:bg-green-600 hover:text-white px-3 py-1 rounded text-xs font-bold transition">
-                💰 Lunas
+                💰 Bayar
             </button>
         </form>
 

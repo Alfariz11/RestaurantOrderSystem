@@ -1,70 +1,74 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <title>Monitor Order Live</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script> </head>
-<body class="bg-gray-100 p-6">
-    
-    <div class="max-w-7xl mx-auto">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-bold text-gray-800">📡 Monitor Order (Live)</h1>
-            
-            <div>
-                <a href="{{ route('admin.orders.history') }}" class="bg-green-600 text-white px-4 py-2 rounded mr-2 hover:bg-green-700">
-                    📜 Lihat Riwayat Lunas
-                </a>
+<x-app-layout>
+    <x-slot name="header">
+        Monitor Order (Live Kitchen)
+    </x-slot>
 
-                <a href="{{ route('admin.dashboard') }}" class="bg-gray-600 text-white px-4 py-2 rounded">
-                    Kembali
-                </a>
-            </div>
+    @push('scripts')
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                // Poll every 5 seconds (2000ms might be too aggressive for cheap hosting, but user had 2000. I'll stick to 3000)
+                setInterval(function () {
+                    fetchOrders();
+                }, 3000);
+
+                function fetchOrders() {
+                    $.ajax({
+                        url: "{{ route('admin.orders.index') }}",
+                        method: "GET",
+                        success: function (data) {
+                            $('#order-table-body').html(data);
+                        },
+                        error: function (xhr) {
+                            console.log("Error fetching updates");
+                        }
+                    });
+                }
+            });
+        </script>
+    @endpush
+
+    <div class="mb-6 flex justify-between items-center">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-700">Live Orders</h2>
+            <p class="text-sm text-gray-500">Monitor incoming orders realtime.</p>
         </div>
-        @if(session('success'))
-            <div id="flash-message" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4">
-                {{ session('success') }}
-            </div>
-        @endif
+        <div class="flex space-x-3">
+            <a href="{{ route('admin.orders.history') }}"
+                class="flex items-center px-4 py-2 text-sm font-medium leading-5 text-gray-700 transition-colors duration-150 bg-white border border-gray-300 rounded-lg active:bg-gray-100 hover:bg-gray-50 focus:outline-none focus:shadow-outline-gray">
+                <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Riwayat Transaksi</span>
+            </a>
+        </div>
+    </div>
 
-        <div class="bg-white shadow-lg rounded-lg overflow-hidden border border-gray-200">
-            <table class="min-w-full leading-normal">
-                <thead class="bg-gray-800 text-white">
-                    <tr>
-                        <th class="px-5 py-3 text-left">Waktu</th>
-                        <th class="px-5 py-3 text-left">Pelanggan</th>
-                        <th class="px-5 py-3 text-left">Detail</th>
-                        <th class="px-5 py-3 text-left">Info</th>
-                        <th class="px-5 py-3 text-left">Aksi</th>
+    @if(session('success'))
+        <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg dark:bg-green-200 dark:text-green-800"
+            role="alert">
+            <span class="font-medium">Success!</span> {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="w-full overflow-hidden rounded-lg shadow-xs border border-gray-200 bg-white">
+        <div class="w-full overflow-x-auto">
+            <table class="w-full whitespace-no-wrap">
+                <thead>
+                    <tr
+                        class="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b bg-gray-50">
+                        <th class="px-4 py-3">Waktu</th>
+                        <th class="px-4 py-3">Pelanggan / Meja</th>
+                        <th class="px-4 py-3">Detail</th>
+                        <th class="px-4 py-3">Total & Status</th>
+                        <th class="px-4 py-3">Aksi</th>
                     </tr>
                 </thead>
-                <tbody id="order-table-body">
+                <tbody id="order-table-body" class="bg-white divide-y divide-gray-200">
                     @include('admin.orders.table')
                 </tbody>
             </table>
         </div>
     </div>
-
-    <script>
-        $(document).ready(function() {
-            // Jalankan fungsi setiap 2000ms (2 detik)
-            setInterval(function() {
-                fetchOrders();
-            }, 2000);
-
-            function fetchOrders() {
-                $.ajax({
-                    url: "{{ route('admin.orders.index') }}", // Panggil route yang sama
-                    method: "GET",
-                    success: function(data) {
-                        // Ganti isi tbody dengan HTML baru dari server
-                        $('#order-table-body').html(data);
-                    },
-                    error: function(xhr) {
-                        console.log("Error fetching updates");
-                    }
-                });
-            }
-        });
-    </script>
-</body>
-</html>
+</x-app-layout>

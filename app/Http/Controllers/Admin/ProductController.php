@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
@@ -27,32 +30,38 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
-        // Validasi (Image jadi nullable karena user mungkin tidak ganti foto)
+        // Validasi
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|integer|min:0',
             'category' => 'required|in:food,drink',
             'is_popular' => 'nullable|boolean',
-            'is_available' => 'nullable|boolean', 
-            'image' => 'nullable|image|max:2048',
+            'is_available' => 'nullable|boolean',
+            'image' => 'nullable|image|max:10240|mimes:jpeg,png,jpg,webp', // Strict MIME types
         ]);
-
-        // Cek apakah user upload gambar baru?
-        if ($request->hasFile('image')) {
-            // Hapus gambar lama jika ada
-            if ($product->image && Storage::disk('public')->exists($product->image)) {
-                Storage::disk('public')->delete($product->image);
-            }
-            
-            // Simpan gambar baru
-            $data['image'] = $request->file('image')->store('products', 'public');
-        }
 
         $data['is_popular'] = $request->has('is_popular');
         $data['is_available'] = $request->has('is_available');
 
-        // Update database
-        $product->update($data);
+        DB::transaction(function () use ($request, $product, $data) {
+            // Handle Upload Gambar Baru
+            if ($request->hasFile('image')) {
+                // Simpan gambar baru dulu
+                $newPath = $request->file('image')->store('products', 'public');
+                $data['image'] = $newPath;
+
+                // Jika berhasil simpan baru, hapus yang lama (jika ada)
+                $oldImage = $product->image;
+            }
+
+            // Update database
+            $product->update($data);
+
+            // Hapus file lama hanya jika DB update sukses dan ada file baru
+            if (isset($oldImage) && $oldImage && Storage::disk('public')->exists($oldImage)) {
+                Storage::disk('public')->delete($oldImage);
+            }
+        });
 
         return redirect()->route('admin.products.index')->with('success', 'Menu berhasil diperbarui.');
     }
@@ -65,34 +74,41 @@ class ProductController extends Controller
             'price' => 'required|integer|min:0',
             'category' => 'required|in:food,drink',
             'is_popular' => 'nullable|boolean',
-            'image' => 'nullable|image|max:2048', // Max 2MB, harus gambar
+            'image' => 'nullable|image|max:2048|mimes:jpeg,png,jpg,webp',
         ]);
 
-        // 2. Handle Upload Gambar
-        if ($request->hasFile('image')) {
-            // Simpan ke folder 'storage/app/public/products'
-            // Fungsi store() otomatis mengembalikan path unik
-            $data['image'] = $request->file('image')->store('products', 'public');
-        }
+        DB::transaction(function () use ($request, $data) {
+            // 2. Handle Upload Gambar
+            if ($request->hasFile('image')) {
+                $data['image'] = $request->file('image')->store('products', 'public');
+            }
 
-        // 3. Konversi checkbox popular (karena checkbox html kirim 'on' atau null)
-        $data['is_popular'] = $request->has('is_popular');
-        
-        // Default available
-        $data['is_available'] = true;
+            // 3. Konversi checkbox
+            $data['is_popular'] = $request->has('is_popular');
+            $data['is_available'] = true;
 
-        Product::create($data);
+            Product::create($data);
+        });
 
         return redirect()->route('admin.products.index')->with('success', 'Menu berhasil ditambahkan.');
     }
 
     public function destroy(Product $product)
     {
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
-            Storage::disk('public')->delete($product->image);
-        }
+        DB::transaction(function () use ($product) {
+            $imagePath = $product->image;
+            $name = $product->name; // Capture name for log
 
-        $product->delete();
+            $product->delete();
+
+            // Hapus file hanya jika DB delete sukses
+            if ($imagePath && Storage::disk('public')->exists($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            Log::info('Product deleted by admin: ' . $name . ' (ID: ' . $product->id . ') by User ID: ' . auth()->id());
+        });
+
         return redirect()->route('admin.products.index')->with('success', 'Menu dihapus.');
     }
 }

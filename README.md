@@ -54,12 +54,11 @@ RestaurantOrderSystem/
 
 ## 📜 Version Log
 
-### v1.0.0 - Initial Release
-- Core MVC Architecture setup.
-- User Authentication & Role Management (Admin, Waiter).
-- Product Management (CRUD).
-- Basic Order Processing features.
-- Database Schema and Seeding.
+| Version | Date | Category | Changes |
+| :--- | :--- | :--- | :--- |
+| **v1.1.0** | 2025-12-19 | **UI/UX** | • Modernized Admin & Waiter Dashboards with new Sidebar Layout.<br>• Implemented **Alpine.js** for responsive interactivity.<br>• Redesigned "Live Order Monitor" & "History" with polished tables.<br>• Added stats cards and quick-access widgets. |
+|  |  | **Security** | • **DB Transactions** added for critical data operations (ACID compliance).<br>• strict **MIME Type** validation for image uploads.<br>• **Rate Limiting** (Throttle) applied to guest order submissions.<br>• Audit Logging (Log::info) for deletion actions. |
+| **v1.0.0** | 2025-12-11 | **Core** | • Initial Release<br>• Core MVC Architecture setup.<br>• Role Management (Admin, Waiter).<br>• Basic CRUD & Ordering. |
 
 ## 🚀 Installation & Setup
 

@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 
+use Illuminate\Support\Facades\DB;
+
 class WaiterController extends Controller
 {
     // Menampilkan daftar waiter
@@ -29,16 +31,18 @@ class WaiterController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => UserRole::WAITER, // Paksa role jadi Waiter
-        ]);
+        DB::transaction(function () use ($request) {
+            User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => UserRole::WAITER, // Paksa role jadi Waiter
+            ]);
+        });
 
         return redirect()->route('admin.waiters.index')->with('success', 'Akun Waiter berhasil dibuat.');
     }
@@ -46,7 +50,10 @@ class WaiterController extends Controller
     // Hapus waiter
     public function destroy(User $waiter)
     {
-        $waiter->delete();
+        DB::transaction(function () use ($waiter) {
+            $waiter->delete();
+        });
+
         return redirect()->route('admin.waiters.index')->with('success', 'Akun Waiter dihapus.');
     }
 }

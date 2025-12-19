@@ -16,8 +16,10 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 // 1. GUEST
 // Halaman Utama: Daftar Menu
 Route::get('/', [MenuController::class, 'index'])->name('menu.index');
-// Proses Submit Order
-Route::post('/order', [GuestOrderController::class, 'store'])->name('order.store');
+// Proses Submit Order (Rate Limited)
+Route::post('/order', [GuestOrderController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('order.store');
 // Halaman Riwayat Pesanan
 Route::get('/history', [GuestOrderHistoryController::class, 'index'])->name('order.history');
 
